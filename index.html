@@ -203,6 +203,18 @@ body.tvmode .go{min-height:48px;margin-top:6px}
   <p class="with">with Claude</p>
   <button class="btn red" id="introGo" type="button">시작하기</button>
 </div>
+<style>
+.kko{position:fixed;left:0;right:0;top:0;z-index:20;background:#fee500;color:#191919;padding:12px 14px;display:none;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+.kko.show{display:flex}
+.kko p{margin:0;flex:1 1 220px;font-size:15px;line-height:1.45}
+.kko .btn{background:#191919;color:#fee500;min-height:44px}
+.kko .x{background:transparent;border:0;font-size:22px;min-width:44px;min-height:44px;cursor:pointer;color:#191919}
+</style>
+<div class="kko" id="kko" role="alert">
+  <p><b>카카오톡 안에서는 화면이 좁아요.</b><br><span id="kkoHow">아래 버튼을 누르면 기본 브라우저로 열립니다.</span></p>
+  <button class="btn" id="kkoGo" type="button">브라우저로 열기</button>
+  <button class="x" id="kkoX" type="button" aria-label="닫기">✕</button>
+</div>
 <div class="win" id="win" role="dialog" aria-modal="true"><div><p class="big">최종 순위</p><ol class="podium" id="podium"></ol><button class="btn red" id="again">한 판 더</button></div></div>
 
 <script>
@@ -375,6 +387,20 @@ const BIG=new Set(['o0','o5','o10','o15','C']);
 const where=p=>p==='HOME'?'대기 중':p==='GOAL'?'골인':p==='C'?'가운데(방)':p==='o0'?'출발점':({o5:'오른쪽 위 모서리',o10:'왼쪽 위 모서리',o15:'왼쪽 아래 모서리'})[p]||(p[0]==='o'?`바깥 ${p.slice(1)}번째 칸`:'지름길 칸');
 
 let g,ui={sel:0,pick:null,tv:null};
+// 카카오톡 인앱 브라우저 감지 → 기본 브라우저로 보내기 (카카오 비공식 스킴, 실패해도 안내 배너는 남음)
+const KKO=/KAKAOTALK/i.test(navigator.userAgent);
+const AND=/Android/i.test(navigator.userAgent);
+function openOut(){
+  const u=location.href;
+  location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+}
+if(KKO){
+  $('kko').classList.add('show');
+  $('kkoHow').textContent=AND?'버튼이 안 되면 오른쪽 아래 ⋮ → ‘다른 브라우저로 열기’를 눌러 주세요.':'버튼이 안 되면 오른쪽 아래 공유 버튼 → ‘Safari로 열기’를 눌러 주세요.';
+  $('kkoGo').addEventListener('click',openOut);
+  $('kkoX').addEventListener('click',()=>$('kko').classList.remove('show'));
+  try{ if(!sessionStorage.getItem('kkoTried')){ sessionStorage.setItem('kkoTried','1'); setTimeout(openOut,300); } }catch(e){ setTimeout(openOut,300); }
+}
 function readNames(){return [0,1,2,3].map(i=>{const e=$('nm'+i);return e?e.value.trim().slice(0,8):''});}
 function drawNames(){
   const n=+$('nTeams').value,sv=readNames();
