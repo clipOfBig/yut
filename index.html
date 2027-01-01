@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>명절 윷놀이 프로토타입</title>
+<title>명절 윷놀이</title>
 <meta name="claude:search" content="2027 설날 기념으로 만든 가족 윷놀이 게임 프로토타입. 시작 화면에 제작자 이름이 나온다. 최대 4명 개인전이나 팀전으로 하고 이름을 직접 적을 수 있다. 거실 TV처럼 쓰는 공용 윷판 화면과 팀별 휴대폰 조작 화면을 한 페이지에서 흉내 낸다. 폰에서 윷을 던지고 말을 고르면 TV 윷판에서 말이 움직이며 업기, 잡기, 지름길, 빽도 규칙이 적용되고, 먼저 모든 말을 골인시킨 순서대로 팀 등수를 매긴다. 한지 바탕에 남색 TV 테두리를 두른 전통 보드게임 느낌.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -93,7 +93,7 @@ svg#board{width:100%;height:100%;display:block}
 </style>
 <main>
 <section class="tv" aria-label="공용 TV 화면">
-  <div class="tvtop"><div class="turn" id="turn"></div><div class="log" id="log" aria-live="polite"></div><button class="tvx" type="button" id="tvOff">일반 화면</button></div>
+  <div class="tvtop"><div class="turn" id="turn"></div><div class="log" id="log" aria-live="polite"></div><button class="tvx" type="button" id="tvOff">← 일반 화면</button></div>
   <div class="screen">
     <div class="boardwrap"><svg id="board" viewBox="18 18 564 564" role="img" aria-label="윷판"></svg></div>
     <div class="side">
@@ -139,7 +139,7 @@ svg#board{width:100%;height:100%;display:block}
 /* TV 화면: 가로로 눕힌 폰을 TV에 미러링할 때 스크롤 없이 한 화면에 */
 .tvx{display:none;min-height:36px;border:1px solid rgb(255 255 255/.4);background:transparent;color:#fff;border-radius:10px;padding:0 10px;font-size:14px;cursor:pointer}
 body.tvmode header,body.tvmode .note{display:none}
-body.tvmode .tvx{display:block;min-height:28px;font-size:12px;padding:0 8px}
+body.tvmode .tvx{display:block;min-height:40px;font-size:15px;font-weight:700;padding:0 12px;background:#fff;color:var(--navy);border:0}
 body.tvmode{--bs:calc(100dvh - 16px);--sd:clamp(120px,17vw,200px)}
 body.tvmode main{max-width:none;height:100dvh;padding:4px;gap:6px;grid-template-columns:minmax(0,calc(var(--bs) + var(--sd) + 14px)) minmax(200px,1fr);align-items:stretch}
 body.tvmode .tv{height:calc(100dvh - 8px);display:grid;grid-template-columns:min(var(--bs),calc(100% - var(--sd) - 6px)) var(--sd);grid-template-rows:auto minmax(0,1fr);gap:6px;padding:4px;border-radius:14px;box-shadow:none}
@@ -495,6 +495,7 @@ function autoTV(){if(ui.tv==null) setTV(LAND.matches); else setTV(ui.tv);}
 LAND.addEventListener?.('change',autoTV);
 $('tvOn').addEventListener('click',()=>{ui.tv=true;autoTV();});
 $('tvOff').addEventListener('click',()=>{ui.tv=false;autoTV();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('tvmode')&&!$('intro').classList.contains('show')){ui.tv=false;autoTV();}});
 $('introGo').addEventListener('click',()=>$('intro').classList.remove('show'));
 $('setup').addEventListener('submit',e=>{e.preventDefault();ui={sel:0,pick:null,tv:ui.tv};start();});
 $('again').addEventListener('click',()=>{ui={sel:0,pick:null,tv:ui.tv};start();});
